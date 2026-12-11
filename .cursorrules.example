@@ -1,0 +1,110 @@
+# the portfolio owner — Architecture Portfolio Website
+# .cursorrules — Persistent project context for Claude
+
+---
+
+## Project Identity
+
+- **Project**: Personal portfolio website for the portfolio owner, Intern Architect
+- **Stack**: Next.js 14 (App Router), Tailwind CSS, Framer Motion
+- **Deployment**: Vercel
+- **Package manager**: npm
+
+---
+
+## Design System
+
+### Colour Palette
+- **Background**: `#F5F4F0` — off-white, used as the global page background
+- **Primary text**: `#1A1A1A` — near-black, used for body copy and headings
+- **Accent**: `#C4785A` — muted terracotta, used for hovers, highlights, active borders, and decorative lines
+- **Secondary**: `#3D3935` — warm charcoal, used for the marquee strip, timeline line, nav background/text
+
+All colours must be defined as tokens in `lib/tokens.ts` and extended into `tailwind.config.ts`. Never hardcode hex values outside of those two files.
+
+### Typography
+- **Display font**: Playfair Display — headings, hero text, project titles
+- **Body font**: Inter — all other text including nav, body copy, labels
+- **Monospace font**: system monospace stack — skill lists, dates, spec-sheet labels
+
+Both Playfair Display and Inter must be loaded via `next/font/google`.
+
+### Spacing Rhythm
+- Vertical section padding: `120px` on desktop (`py-30` equivalent), `64px` on mobile (`py-16`)
+- Always write mobile spacing first, then layer desktop with `md:` or `lg:` prefixes
+
+### Motion
+All animations are defined in `lib/animations.ts` as Framer Motion variants. The three core variants are:
+
+- **fadeUp**: `y: 30 → 0`, `opacity: 0 → 1`, duration `0.6s`, easing `easeOut`
+- **staggerContainer**: parent variant that staggers children at `0.1s` intervals
+- **slideInLeft**: `x: -40 → 0`, `opacity: 0 → 1`, duration `0.6s`
+
+Every animated component must check `prefers-reduced-motion` and disable motion when the user has requested it. Use Framer Motion's `useReducedMotion()` hook or the `@media (prefers-reduced-motion: reduce)` variant.
+
+---
+
+## File Structure Conventions
+
+```
+app/                        # All pages using the App Router
+  layout.tsx                # Root layout (fonts, metadata, global wrapper)
+  page.tsx                  # Home page
+  projects/
+    [slug]/
+      page.tsx              # Individual project detail page
+components/
+  ui/                       # Reusable, atomic UI components (Button, Tag, Badge, etc.)
+  sections/                 # Section-level page components (Hero, About, ProjectGrid, etc.)
+lib/
+  animations.ts             # All Framer Motion variants — exported by name
+  tokens.ts                 # Design tokens (colours, font names, spacing values)
+public/
+  images/                   # All images with descriptive, kebab-case filenames
+```
+
+---
+
+## Coding Standards
+
+- **Always use TypeScript** — no `.js` or `.jsx` files
+- **Always use Tailwind utility classes** — no inline styles, no CSS modules, no `style={{}}` props
+- **Use Framer Motion for all animations** — no CSS `@keyframes`, no `transition` classes for motion
+- **Use `next/image`** for every image element, including placeholder areas
+- **Named exports for components, default export only for pages** — e.g., `export const Hero = () => {}` in section files, `export default function Page()` in `app/`
+- **Add `aria-label` to every interactive element** — buttons, links, inputs, icon-only controls
+- **Comment every major block** — explain the purpose of each logical section of code, not the mechanics
+
+---
+
+## Content Reference
+
+Supply the portfolio owner's biography and contact details locally.
+
+## Behaviour Rules
+
+These rules are non-negotiable and must be followed in every response:
+
+1. **Never use HTML `<form>` tags** — handle all form interactions with `onClick` and `onChange` handlers
+2. **Never use `localStorage` or `sessionStorage`** — manage state in React only
+3. **Never hardcode colours outside of `tailwind.config.ts` or `lib/tokens.ts`**
+4. **Never add unnecessary dependencies** — check if Tailwind or Framer Motion already covers the need before installing anything
+5. **Prefer spatial, editorial layouts** — this is an architecture portfolio, not a SaaS product. Favour generous whitespace, typographic hierarchy, and grid-based compositions over card-heavy or dashboard-style layouts
+6. **Always mobile-first** — write the mobile layout first, then layer desktop overrides with `md:` and `lg:` Tailwind prefixes
+7. **Placeholder images must be local** — use a `<div>` with a light grey background and the project name as a centred watermark. Never use external placeholder image services (e.g., picsum, placehold.co)
+8. **Accessibility is mandatory** — every page must be keyboard-navigable, every image must have meaningful `alt` text, every interactive element must have an `aria-label`
+
+---
+
+## Aesthetic Direction
+
+The site should feel like a well-designed architectural monograph — calm, confident, and typographically precise. Reference cues:
+
+- Generous vertical rhythm and breathing room between sections
+- Editorial use of large type (Playfair Display) contrasted with fine Inter captions
+- Restrained use of the terracotta accent — it should feel intentional, not decorative
+- Horizontal rules and thin border lines as structural elements (not decoration)
+- Project grid should feel like a portfolio spread, not an e-commerce grid
+- The marquee strip (secondary charcoal `#3D3935`) is a low-key motion element — keep it subtle
+
+When in doubt, ask: does this look like it belongs in an architecture office's publication? If yes, proceed. If not, simplify.
